@@ -2,6 +2,7 @@ const dataInput = document.getElementById('dataInput');
 const loadBtn = document.getElementById('loadBtn');
 const analyzeBtn = document.getElementById('analyzeBtn');
 const resumeBtn = document.getElementById('resumeBtn');
+const copyBtn = document.getElementById('copyBtn');
 const clearBtn = document.getElementById('clearBtn');
 const tableBody = document.getElementById('tableBody');
 const status = document.getElementById('status');
@@ -82,6 +83,7 @@ loadBtn.addEventListener('click', () => {
     
     renderTable();
     analyzeBtn.disabled = false;
+    copyBtn.disabled = false;
     showStatus(`Loaded ${namesData.length} names`, 'success');
     setTimeout(hideStatus, 3000);
 });
@@ -136,6 +138,7 @@ Use "Neutral" for ambiguous or gender-neutral names.`
         
         showStatus('Analysis complete!', 'success');
         resumeBtn.disabled = false;
+        copyBtn.disabled = false;
         setTimeout(hideStatus, 3000);
     } catch (error) {
         showStatus('Error analyzing names: ' + error.message, 'error');
@@ -189,12 +192,46 @@ resumeModal.addEventListener('click', (e) => {
     }
 });
 
+copyBtn.addEventListener('click', async () => {
+    if (namesData.length === 0) return;
+
+    // Build header
+    const header = ['Name', 'Gender'].join(';');
+
+    // Build rows
+    const rows = namesData.map(item => {
+        const gender = item.gender || '';
+        return [item.name, gender].join(';');
+    });
+
+    const output = [header, ...rows].join('\n');
+
+    try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(output);
+        } else {
+            const tempArea = document.createElement('textarea');
+            tempArea.value = output;
+            document.body.appendChild(tempArea);
+            tempArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempArea);
+        }
+        showStatus('Table copied to clipboard', 'success');
+    } catch (err) {
+        showStatus('Failed to copy table: ' + err.message, 'error');
+    } finally {
+        setTimeout(hideStatus, 3000);
+    }
+});
+
 clearBtn.addEventListener('click', () => {
     dataInput.value = '';
     namesData = [];
     tableBody.innerHTML = '';
     analyzeBtn.disabled = true;
     resumeBtn.disabled = true;
+    copyBtn.disabled = true;
     hideStatus();
 });
 
