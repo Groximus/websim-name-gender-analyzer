@@ -1,9 +1,13 @@
 const dataInput = document.getElementById('dataInput');
 const loadBtn = document.getElementById('loadBtn');
 const analyzeBtn = document.getElementById('analyzeBtn');
+const resumeBtn = document.getElementById('resumeBtn');
 const clearBtn = document.getElementById('clearBtn');
 const tableBody = document.getElementById('tableBody');
 const status = document.getElementById('status');
+const resumeModal = document.getElementById('resumeModal');
+const closeModal = document.getElementById('closeModal');
+const modalBody = document.getElementById('modalBody');
 
 let namesData = [];
 
@@ -131,6 +135,7 @@ Use "Neutral" for ambiguous or gender-neutral names.`
         }
         
         showStatus('Analysis complete!', 'success');
+        resumeBtn.disabled = false;
         setTimeout(hideStatus, 3000);
     } catch (error) {
         showStatus('Error analyzing names: ' + error.message, 'error');
@@ -141,11 +146,55 @@ Use "Neutral" for ambiguous or gender-neutral names.`
     }
 });
 
+resumeBtn.addEventListener('click', () => {
+    const totalNames = namesData.length;
+    const analyzed = namesData.filter(item => item.gender).length;
+    const maleCount = namesData.filter(item => item.gender === 'Male').length;
+    const femaleCount = namesData.filter(item => item.gender === 'Female').length;
+    const neutralCount = namesData.filter(item => item.gender === 'Neutral').length;
+    
+    modalBody.innerHTML = `
+        <div class="resume-stat">
+            <span class="resume-stat-label">Total Names:</span>
+            <span class="resume-stat-value">${totalNames}</span>
+        </div>
+        <div class="resume-stat">
+            <span class="resume-stat-label">Analyzed:</span>
+            <span class="resume-stat-value">${analyzed}</span>
+        </div>
+        <div class="resume-stat">
+            <span class="resume-stat-label">Male:</span>
+            <span class="resume-stat-value">${maleCount}</span>
+        </div>
+        <div class="resume-stat">
+            <span class="resume-stat-label">Female:</span>
+            <span class="resume-stat-value">${femaleCount}</span>
+        </div>
+        <div class="resume-stat">
+            <span class="resume-stat-label">Neutral:</span>
+            <span class="resume-stat-value">${neutralCount}</span>
+        </div>
+    `;
+    
+    resumeModal.classList.add('show');
+});
+
+closeModal.addEventListener('click', () => {
+    resumeModal.classList.remove('show');
+});
+
+resumeModal.addEventListener('click', (e) => {
+    if (e.target === resumeModal) {
+        resumeModal.classList.remove('show');
+    }
+});
+
 clearBtn.addEventListener('click', () => {
     dataInput.value = '';
     namesData = [];
     tableBody.innerHTML = '';
     analyzeBtn.disabled = true;
+    resumeBtn.disabled = true;
     hideStatus();
 });
 
